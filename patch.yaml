@@ -1,0 +1,63 @@
+cluster:
+  apiServer:
+    certSANs:
+      - 91.98.11.122
+    extraArgs:
+      service-account-issuer: https://kubernetes.default.svc.cluster.local
+      api-audiences: https://kubernetes.default.svc.cluster.local
+  controlPlane:
+    endpoint: https://91.98.11.122:6443
+  network:
+    podSubnets:
+      - 10.244.0.0/16
+      - fd44:244::/56
+    serviceSubnets:
+      - 10.96.0.0/12
+      - fd44:96::/112
+    cni:
+      name: none
+  proxy:
+    disabled: true
+  allowSchedulingOnControlPlanes: true
+  extraManifests:
+    - https://raw.githubusercontent.com/alex1989hu/kubelet-serving-cert-approver/main/deploy/standalone-install.yaml
+    - https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+machine:
+  # for buildkit
+  sysctls:
+    user.max_user_namespaces: "11255"
+    net.core.bpf_jit_harden: "1"
+  seccompProfiles:
+    - name: auditonly.json
+      value:
+        defaultAction: SCMP_ACT_LOG
+  kubelet:
+    extraArgs:
+      rotate-server-certificates: true
+      max-pods: "250"
+    nodeIP:
+      validSubnets:
+        - 10.0.1.0/24
+  network:
+    interfaces:
+      - interface: enp1s0
+        addresses:
+          - 167.235.245.69
+          - 2a01:4f8:c014:644d::0/64
+        routes:
+          - network: 0.0.0.0/0
+            gateway: 172.31.1.1
+      - interface: enp7s0
+        addresses:
+          - 10.0.1.2/32
+        routes:
+          - network: 10.0.0.1/32
+          - network: 10.0.0.0/16
+            gateway: 10.0.0.1
+  install:
+    disk: "/dev/sda"
+---
+apiVersion: v1alpha1
+kind: HostnameConfig
+hostname: control-plane-2
+auto: off

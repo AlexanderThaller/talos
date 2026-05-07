@@ -1,0 +1,5 @@
+fetch:
+    wget https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/refs/heads/main/example/prometheus-operator-crd/monitoring.coreos.com_servicemonitors.yaml -O monitoring.coreos.com_servicemonitors.yaml
+
+install:
+    kubectl apply -k .
